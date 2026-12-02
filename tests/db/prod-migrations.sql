@@ -13835,7 +13835,7 @@ grant execute on function public.record_signal(uuid,text,text,uuid,text,text,int
 
 notify pgrst, 'reload schema';
 
--- ===== 20261120_shopping_cart (pending) ========================================
+-- ===== 20261120_shopping_cart ==================================================
 -- =============================================================================
 -- SHOPPING CART (2026-11-20)
 --
@@ -14814,7 +14814,7 @@ drop index if exists public.reviews_order_unique;
 notify pgrst, 'reload schema';
 
 
--- ===== 20261123_product_photo_edge (pending) ===================================
+-- ===== 20261123_product_photo_edge =============================================
 -- supabase/migrations/20261123_product_photo_edge.sql, replayed verbatim.
 -- =============================================================================
 -- A PRODUCT PHOTO'S EDGE (storefront editor upgrade, round two)
