@@ -47,6 +47,13 @@ yarn-error.log*
 # ages badly and reviews as noise.
 /dev-server.log
 /e2e-run.log
+# Chrome's crash log, and screenshots taken while checking a page by hand.
+/debug.log
+/*.png
+# What a script writes when its output path is `undefined`.
+/undefined/
+# A scratchpad file saved under its Windows temp path (C:\Users\...\Temp\...).
+/C*Users*AppData*
 
 # env files — ignore real env files, but keep the committed examples.
 # `.env.production` is a deliberate exception: it holds NEXT_PUBLIC_* values
