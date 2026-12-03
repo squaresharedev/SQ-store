@@ -98,8 +98,7 @@
         "description": "Everything is in the sidebar. Here is what each part is for."
       },
       "terms": {
-        "title": "Our Terms of Service",
-        "description": "Read the short version, or the full Terms, then agree to carry on."
+        "title": "Our Terms of Service"
       }
     },
     "progress": "{total, plural, other {Step {step} of {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Buy now",
       "live": "Live",
-      "linkCopied": "Link copied"
+      "linkCopied": "Link copied",
+      "product": "Potted succulent",
+      "newOrder": "New order",
+      "acts": {
+        "design": "Design",
+        "share": "Share",
+        "sell": "Sell"
+      }
     },
     "terms": {
       "agreed": "You've agreed to these Terms. Thanks for reading.",

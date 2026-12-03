@@ -98,8 +98,7 @@
         "description": "Está tudo na barra lateral. Veja para que serve cada parte."
       },
       "terms": {
-        "title": "Os nossos Termos de serviço",
-        "description": "Leia a versão resumida ou os Termos completos e aceite para continuar."
+        "title": "Os nossos Termos de serviço"
       }
     },
     "progress": "{total, plural, one {Passo {step} de {total}} many {Passo {step} de {total}} other {Passo {step} de {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Comprar agora",
       "live": "Publicado",
-      "linkCopied": "Link copiado"
+      "linkCopied": "Link copiado",
+      "product": "Suculenta em vaso",
+      "newOrder": "Nova encomenda",
+      "acts": {
+        "design": "Crie",
+        "share": "Partilhe",
+        "sell": "Venda"
+      }
     },
     "terms": {
       "agreed": "Aceitou estes Termos. Obrigado por ler.",

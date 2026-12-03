@@ -98,8 +98,7 @@
         "description": "Všetko je v postrannom paneli. Tu je na čo slúži každá časť."
       },
       "terms": {
-        "title": "Naše Podmienky služby",
-        "description": "Prečítajte si skrátenú verziu alebo úplné Podmienky a potom ich prijmite, aby ste mohli pokračovať."
+        "title": "Naše Podmienky služby"
       }
     },
     "progress": "{total, plural, one {Krok {step} z {total}} few {Krok {step} z {total}} many {Krok {step} z {total}} other {Krok {step} z {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Kúpiť teraz",
       "live": "Zverejnené",
-      "linkCopied": "Odkaz skopírovaný"
+      "linkCopied": "Odkaz skopírovaný",
+      "product": "Sukulent v kvetináči",
+      "newOrder": "Nová objednávka",
+      "acts": {
+        "design": "Navrhnite",
+        "share": "Zdieľajte",
+        "sell": "Predávajte"
+      }
     },
     "terms": {
       "agreed": "Tieto Podmienky ste prijali. Ďakujeme, že ste si ich prečítali.",

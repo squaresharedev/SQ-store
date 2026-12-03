@@ -133,8 +133,10 @@ describe("WelcomeFlow", () => {
     expect(
       within(dialog).getByText("Give every product its own page, and share it anywhere."),
     ).toBeInTheDocument();
-    // The picture's own words, hidden from assistive tech like the rest of it.
-    expect(dialog).toHaveTextContent(/Buy now.*Live.*Link copied/);
+    // The picture's own words, hidden from assistive tech like the rest of it:
+    // under reduced motion it rests on its last frame, the story complete
+    // (a product page live, its link copied, an order in).
+    expect(dialog).toHaveTextContent(/Live.*Potted succulent.*Buy now.*Link copied.*New order/);
     // No list of steps to read before anything can be done.
     expect(within(dialog).queryByRole("list")).toBeNull();
     expect(within(dialog).queryByText("Add a product")).toBeNull();

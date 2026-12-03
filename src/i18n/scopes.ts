@@ -253,6 +253,8 @@ const NOTIFICATIONS_SECTION = [] as const;
  */
 const WELCOME = [
   "Onboarding.welcome",
+  // The welcome picture's play/pause control: the buy button story's words
+  "Products.buyButton.demo",
   // WelcomeFlow form fields + TermsSummary
   "Settings.sellerDetails.fields",
   "Settings.legal",

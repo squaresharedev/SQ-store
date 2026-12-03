@@ -98,8 +98,7 @@
         "description": "Todo está en la barra lateral. Esto es para qué sirve cada parte."
       },
       "terms": {
-        "title": "Nuestras Condiciones del servicio",
-        "description": "Lee la versión resumida o las Condiciones completas y acepta para continuar."
+        "title": "Nuestras Condiciones del servicio"
       }
     },
     "progress": "{total, plural, one {Paso {step} de {total}} many {Paso {step} de {total}} other {Paso {step} de {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Comprar ahora",
       "live": "Publicado",
-      "linkCopied": "Enlace copiado"
+      "linkCopied": "Enlace copiado",
+      "product": "Suculenta en maceta",
+      "newOrder": "Nuevo pedido",
+      "acts": {
+        "design": "Diseña",
+        "share": "Comparte",
+        "sell": "Vende"
+      }
     },
     "terms": {
       "agreed": "Has aceptado estas Condiciones. Gracias por leerlas.",

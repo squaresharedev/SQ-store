@@ -98,8 +98,7 @@
         "description": "Alles befindet sich in der Seitenleiste. Hier ist, wofür jeder Teil gedacht ist."
       },
       "terms": {
-        "title": "Unsere Nutzungsbedingungen",
-        "description": "Lies die Kurzfassung oder die vollständigen Bedingungen und stimme dann zu, um fortzufahren."
+        "title": "Unsere Nutzungsbedingungen"
       }
     },
     "progress": "{total, plural, one {Schritt {step} von {total}} other {Schritt {step} von {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Jetzt kaufen",
       "live": "Online",
-      "linkCopied": "Link kopiert"
+      "linkCopied": "Link kopiert",
+      "product": "Sukkulente im Topf",
+      "newOrder": "Neue Bestellung",
+      "acts": {
+        "design": "Gestalte",
+        "share": "Teile",
+        "sell": "Verkaufe"
+      }
     },
     "terms": {
       "agreed": "Du hast diesen Bedingungen zugestimmt. Danke fürs Lesen.",

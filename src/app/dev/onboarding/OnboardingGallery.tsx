@@ -7,9 +7,8 @@ import { SellerDetailsBanner } from "@/components/settings/SellerDetailsNotice";
 import { SetupChecklist } from "@/components/onboarding/SetupChecklist";
 import { WelcomeFlow } from "@/components/onboarding/WelcomeFlow";
 import type { SetupChecklistData, SetupStepId } from "@/lib/onboarding/steps";
-import { succeeded, type ActionState } from "@/lib/errors";
-import { msg } from "@/i18n/types";
 import { cn } from "@/lib/utils";
+import { FAKE_WELCOME_ACTIONS } from "./fake-actions";
 
 type Scenario = {
   key: string;
@@ -49,31 +48,6 @@ const SCENARIOS: Scenario[] = [
     verificationOn: false,
   },
 ];
-
-/** Stand-ins for acceptLegal, saveTaxInfo and resendSellerEmailVerification: a
- *  short wait so the pending state is visible, then the real success copy.
- *  Nothing is saved. */
-async function fakeAccept(): Promise<ActionState> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return succeeded(msg("Settings.legal.success.termsAgreed"));
-}
-
-async function fakeSave(): Promise<ActionState> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return succeeded(msg("Settings.tax.success.sellerDetailsSaved"));
-}
-
-async function fakeSendCode(): Promise<ActionState> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return succeeded(
-    msg("Settings.contactVerification.success.sent", { channel: "email", target: "your inbox" }),
-  );
-}
-
-async function fakeConfirmCode(): Promise<ActionState> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return succeeded(msg("Settings.contactVerification.success.confirmed", { channel: "email" }));
-}
 
 export function OnboardingGallery({
   checklists,
@@ -192,10 +166,7 @@ export function OnboardingGallery({
         seller={{ businessName: "", address: "", email: "" }}
         emailVerified={false}
         verificationOn={active?.verificationOn ?? false}
-        acceptAction={fakeAccept}
-        saveAction={fakeSave}
-        sendCodeAction={fakeSendCode}
-        confirmCodeAction={fakeConfirmCode}
+        {...FAKE_WELCOME_ACTIONS}
       />
     </main>
   );

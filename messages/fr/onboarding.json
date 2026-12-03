@@ -98,8 +98,7 @@
         "description": "Tout se trouve dans la barre latérale. Voici à quoi sert chaque partie."
       },
       "terms": {
-        "title": "Nos Conditions d’utilisation",
-        "description": "Lisez la version courte ou les Conditions complètes, puis acceptez-les pour continuer."
+        "title": "Nos Conditions d’utilisation"
       }
     },
     "progress": "{total, plural, one {Étape {step} sur {total}} many {Étape {step} sur {total}} other {Étape {step} sur {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Acheter",
       "live": "En ligne",
-      "linkCopied": "Lien copié"
+      "linkCopied": "Lien copié",
+      "product": "Plante grasse en pot",
+      "newOrder": "Nouvelle commande",
+      "acts": {
+        "design": "Créez",
+        "share": "Partagez",
+        "sell": "Vendez"
+      }
     },
     "terms": {
       "agreed": "Vous avez accepté ces Conditions. Merci de les avoir lues.",

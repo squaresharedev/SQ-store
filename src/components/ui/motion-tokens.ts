@@ -26,6 +26,11 @@ export const SETTLE = { duration: DURATION.base, ease: EASE_STANDARD };
 /** One step of a multi-step flow handing over to the next (wizards, setup). */
 export const STEP_SWAP = { duration: DURATION.base, ease: EASE_STANDARD };
 
+/** Something arriving: a panel opening in place (an accordion row), a piece
+ *  landing in a drawn story. Slow, and settling as it lands (styles.md §6.2,
+ *  "entrance/expansion"). */
+export const ENTER = { duration: DURATION.slow, ease: EASE_ENTRANCE };
+
 /** Something small landing with a little overshoot: a badge, a status. */
 export const POP = { type: "spring", stiffness: 420, damping: 18 } as const;
 

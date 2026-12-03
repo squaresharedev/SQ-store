@@ -98,8 +98,7 @@
         "description": "Alles staat in de zijbalk. Hier is waarvoor elk onderdeel dient."
       },
       "terms": {
-        "title": "Onze Servicevoorwaarden",
-        "description": "Lees de korte versie of de volledige voorwaarden en ga akkoord om door te gaan."
+        "title": "Onze Servicevoorwaarden"
       }
     },
     "progress": "{total, plural, one {Stap {step} van {total}} other {Stap {step} van {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Nu kopen",
       "live": "Online",
-      "linkCopied": "Link gekopieerd"
+      "linkCopied": "Link gekopieerd",
+      "product": "Vetplant in pot",
+      "newOrder": "Nieuwe bestelling",
+      "acts": {
+        "design": "Ontwerp",
+        "share": "Deel",
+        "sell": "Verkoop"
+      }
     },
     "terms": {
       "agreed": "Je bent akkoord gegaan met deze voorwaarden. Bedankt voor het lezen.",

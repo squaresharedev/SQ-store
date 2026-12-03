@@ -106,6 +106,19 @@ export const meterFillClass =
   "h-full rounded-full bg-primary transition-[width] duration-base ease-standard motion-reduce:transition-none";
 
 /**
+ * The marketing site's black stage inside the light dashboard: a scoped `.dark`
+ * surface, so every token inside it (background, card, border, ink) takes the
+ * brand's black palette and a drawn picture keeps using tokens, not hexes. For
+ * a brand moment (the welcome flow's motion graphic), never for chrome.
+ *
+ * The dark palette makes primary, accent (hover) and the focus ring purple;
+ * here they are ink instead, so the purple on a stage is only ever the one
+ * moment its picture spends on purpose (`bg-acid`, styles.md §2.4).
+ */
+export const brandStageClass =
+  "dark bg-background text-foreground [--primary:var(--foreground)] [--primary-foreground:var(--background)] [--accent:var(--secondary)] [--accent-foreground:var(--foreground)] [--ring:var(--foreground)]";
+
+/**
  * A greyed bar standing in for a line of content in a DRAWN page (the embed
  * hero, the buy button story). Give it a width at the call site.
  */

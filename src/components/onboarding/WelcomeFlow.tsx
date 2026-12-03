@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { MessageKey } from "@/i18n/types";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -40,10 +40,11 @@ import { WelcomeHero } from "./WelcomeVisuals";
  * instead of a red "you can't publish or sell" strip and nothing else.
  *
  * Slides, each with ONE thing on it, pictures over paragraphs:
- *   1. Welcome. What they are about to make (a product page, live, its link
- *      shared), as an animation rather than a description.
- *   2. The Terms. The short version of the Terms of Service in a scroll box,
- *      the full Terms one click away, and "I have read and agree to the Terms".
+ *   1. Welcome. What Square Share does (design a storefront, share a product's
+ *      page, sell), as a motion graphic rather than a description.
+ *   2. The Terms. The short version of the Terms of Service as one icon row
+ *      per section, opening one at a time, the full Terms as the last row, and
+ *      "I have read and agree to the Terms".
  *      Agreeing goes through the SAME action as Settings › Legal (acceptLegal),
  *      which records the time and LEGAL_VERSION. Left out when the current
  *      version is already agreed to.
@@ -84,13 +85,12 @@ type FormAction = (prev: ActionState, formData: FormData) => Promise<ActionState
 
 const INITIAL: ActionState = {};
 
-/** Each step's dialog title, and the line under it where it has one. */
+/** Each step's dialog title, and the line under it where it has one. The
+ *  Terms have none: the rows under the title say what they are, and a line
+ *  saying "read them, then agree" would only restate the buttons. */
 const STEP_COPY: Record<WelcomeStepId, { title: MessageKey; description?: MessageKey }> = {
   welcome: { title: "Onboarding.welcome.steps.welcome.title" },
-  terms: {
-    title: "Onboarding.welcome.steps.terms.title",
-    description: "Onboarding.welcome.steps.terms.description",
-  },
+  terms: { title: "Onboarding.welcome.steps.terms.title" },
   seller: {
     title: "Onboarding.welcome.steps.seller.title",
     description: "Onboarding.welcome.steps.seller.lawNote",
@@ -123,6 +123,8 @@ export function WelcomeFlow({
   saveAction = saveTaxInfo,
   sendCodeAction = sendContactCode,
   confirmCodeAction = confirmContactCode,
+  hero = <WelcomeHero />,
+  terms = <TermsSummary variant="sections" />,
 }: {
   open: boolean;
   /** Every way out: finishing, "Skip onboarding", the close button, Esc. Must
@@ -145,6 +147,11 @@ export function WelcomeFlow({
   saveAction?: FormAction;
   sendCodeAction?: FormAction;
   confirmCodeAction?: FormAction;
+  /** The welcome slide's picture and the Terms step's summary. Injectable for
+   *  the dev lab (/dev/welcome-lab), which opens the flow with other versions;
+   *  production uses WelcomeHero and TermsSummary's sections. */
+  hero?: ReactNode;
+  terms?: ReactNode;
 }) {
   const t = useTranslations();
   const reducedMotion = useReducedMotion();
@@ -403,7 +410,7 @@ export function WelcomeFlow({
           >
             {step === "welcome" && (
               <div className="space-y-4 pb-1">
-                <WelcomeHero />
+                {hero}
                 <p className="text-center font-inter text-sm text-muted-foreground">
                   {t("Onboarding.welcome.tagline")}
                 </p>
@@ -415,7 +422,7 @@ export function WelcomeFlow({
                 {/* The version the reader was shown. The action refuses any
                     other, so an agreement always names the Terms on screen. */}
                 <input type="hidden" name="version" value={LEGAL_VERSION} />
-                <TermsSummary />
+                {terms}
                 <p id={termsHintId} className={infoTextClass} aria-live="polite">
                   {termsAgreed
                     ? t("Onboarding.welcome.terms.agreed")

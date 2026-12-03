@@ -22,13 +22,25 @@ import { LATEST_TERMS_VERSION, termsVersionDate } from "@/lib/legal/terms-versio
  *  with formatLongCalendarDate (lib/format/calendar.ts). */
 export const TERMS_LAST_UPDATED = termsVersionDate(LATEST_TERMS_VERSION);
 
+/** Each section by name, for whatever a render site draws beside it (an icon). */
+export type TermsSummarySectionId =
+  | "parties"
+  | "account"
+  | "selling"
+  | "payments"
+  | "notAllowed"
+  | "content"
+  | "liability";
+
 export type TermsSummarySection = {
+  id: TermsSummarySectionId;
   heading: MessageKey;
   points: readonly MessageKey[];
 };
 
 export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
   {
+    id: "parties",
     heading: "Settings.legal.termsSummary.sections.parties.heading",
     points: [
       "Settings.legal.termsSummary.sections.parties.points.merchantOfRecord",
@@ -37,6 +49,7 @@ export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
     ],
   },
   {
+    id: "account",
     heading: "Settings.legal.termsSummary.sections.account.heading",
     points: [
       "Settings.legal.termsSummary.sections.account.points.security",
@@ -44,6 +57,7 @@ export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
     ],
   },
   {
+    id: "selling",
     heading: "Settings.legal.termsSummary.sections.selling.heading",
     points: [
       "Settings.legal.termsSummary.sections.selling.points.lawfulListings",
@@ -52,6 +66,7 @@ export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
     ],
   },
   {
+    id: "payments",
     heading: "Settings.legal.termsSummary.sections.payments.heading",
     points: [
       "Settings.legal.termsSummary.sections.payments.points.stripe",
@@ -59,6 +74,7 @@ export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
     ],
   },
   {
+    id: "notAllowed",
     heading: "Settings.legal.termsSummary.sections.notAllowed.heading",
     points: [
       "Settings.legal.termsSummary.sections.notAllowed.points.products",
@@ -67,10 +83,12 @@ export const TERMS_SUMMARY: readonly TermsSummarySection[] = [
     ],
   },
   {
+    id: "content",
     heading: "Settings.legal.termsSummary.sections.content.heading",
     points: ["Settings.legal.termsSummary.sections.content.points.ownership"],
   },
   {
+    id: "liability",
     heading: "Settings.legal.termsSummary.sections.liability.heading",
     points: [
       "Settings.legal.termsSummary.sections.liability.points.cap",

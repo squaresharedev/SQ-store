@@ -98,8 +98,7 @@
         "description": "Tutto si trova nella barra laterale. Ecco a cosa serve ogni parte."
       },
       "terms": {
-        "title": "I nostri Termini di servizio",
-        "description": "Leggi la versione breve o i Termini completi, poi accettali per continuare."
+        "title": "I nostri Termini di servizio"
       }
     },
     "progress": "{total, plural, one {Passaggio {step} di {total}} many {Passaggio {step} di {total}} other {Passaggio {step} di {total}}}",
@@ -157,7 +156,14 @@
     "hero": {
       "buyNow": "Acquista ora",
       "live": "Pubblicato",
-      "linkCopied": "Link copiato"
+      "linkCopied": "Link copiato",
+      "product": "Pianta grassa in vaso",
+      "newOrder": "Nuovo ordine",
+      "acts": {
+        "design": "Crea",
+        "share": "Condividi",
+        "sell": "Vendi"
+      }
     },
     "terms": {
       "agreed": "Hai accettato questi Termini. Grazie per aver letto.",
