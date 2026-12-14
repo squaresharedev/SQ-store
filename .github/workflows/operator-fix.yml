@@ -1,0 +1,415 @@
+# operator-fix: generic v1 (proposed by Teamster's Operator Settings → GitHub → Set up; the
+# service's own copy is operator-mcp/core/operator-fix.generic.yml in the Teamster repo).
+#
+# Operator code jobs: runs Claude Code headless on this repo, on the Claude plan of the
+# person who started the job, and hands the change back as an artifact. Started only by
+# the Operator service (docs/OPERATOR_REACH_PLAN.md §3.3). This job can't push, comment or
+# open PRs: its GITHUB_TOKEN is read-only and checkout keeps no credentials. The service
+# writes the operator/<job> branch and opens the PR itself.
+#
+# A job is a fix (the default) or an investigation (`extra: mode=investigate`: read, run and
+# answer, change nothing). A follow-up (`extra: from_run=… from_job=… session=…`) restores the
+# earlier run's working tree from its artifact and resumes its Claude Code session, so the
+# artifact also carries that session, scrubbed of this job's secrets.
+#
+# Secrets, all written by the service, never by hand:
+#   OPERATOR_TICKET_KEY       signs each dispatch (job|who|repo|expiry)
+#   OPERATOR_CLAUDE_<who>     one per person: their own `claude setup-token`
+#   OPERATOR_TEST_EMAIL/PASSWORD  optional: a throwaway account for signing in to the app
+
+name: Operator fix
+run-name: "Operator job ${{ inputs.job_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Operator job id
+        required: true
+        type: string
+      who:
+        description: Whose Claude plan runs this (12-character id)
+        required: true
+        type: string
+      expires:
+        description: Ticket expiry, unix seconds
+        required: true
+        type: string
+      ticket:
+        description: Signed by the Operator service
+        required: true
+        type: string
+      goal:
+        description: What to fix, in the person's words
+        required: true
+        type: string
+      image_sha:
+        description: Optional screenshot, as a git blob in this repo (40 hex)
+        required: false
+        type: string
+        default: ""
+      max_turns:
+        description: Turn cap for Claude
+        required: false
+        type: string
+        default: "80"
+      model:
+        description: Which Claude runs the job (a full model id)
+        required: false
+        type: string
+        default: claude-opus-5-5
+      effort:
+        description: Claude Code effort level (low, medium, high, xhigh, max)
+        required: false
+        type: string
+        default: high
+      extra:
+        description: Further options as key=value words (mode, from_run, from_job, session)
+        required: false
+        type: string
+        default: ""
+
+# actions: read lets a follow-up download the earlier run's artifact. Only the steps that
+# fetch get the token; Claude never sees it.
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: operator-${{ inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # Nothing else runs unless the service signed this exact job, person, repo and expiry.
+      - name: Check the ticket
+        env:
+          KEY: ${{ secrets.OPERATOR_TICKET_KEY }}
+          JOB: ${{ inputs.job_id }}
+          WHO: ${{ inputs.who }}
+          EXP: ${{ inputs.expires }}
+          TICKET: ${{ inputs.ticket }}
+          REPO: ${{ github.repository }}
+          CLAUDE_TOKEN: ${{ secrets[format('OPERATOR_CLAUDE_{0}', inputs.who)] }}
+        run: |
+          set -euo pipefail
+          [[ -n "$KEY" ]] || { echo "::error::OPERATOR_TICKET_KEY is not set"; exit 1; }
+          [[ "$JOB" =~ ^[A-Za-z0-9_-]{6,64}$ ]] || { echo "::error::bad job id"; exit 1; }
+          [[ "$WHO" =~ ^[A-Z2-7]{12}$ ]] || { echo "::error::bad who"; exit 1; }
+          [[ "$EXP" =~ ^[0-9]{9,11}$ ]] || { echo "::error::bad expiry"; exit 1; }
+          (( EXP > $(date +%s) )) || { echo "::error::ticket expired"; exit 1; }
+          want=$(printf '%s|%s|%s|%s' "$JOB" "$WHO" "$REPO" "$EXP" | openssl dgst -sha256 -hmac "$KEY" | awk '{print $NF}')
+          [[ "$want" == "$TICKET" ]] || { echo "::error::ticket does not match"; exit 1; }
+          [[ -n "$CLAUDE_TOKEN" ]] || { echo "::error::no Claude plan connected for OPERATOR_CLAUDE_$WHO"; exit 1; }
+          echo "ticket ok"
+
+      # Each option checked against a strict pattern before anything uses it.
+      - name: Read the options
+        id: opts
+        env:
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          set -euo pipefail
+          set -f
+          mode=fix; from_run=""; from_job=""; session=""
+          for kv in $EXTRA; do
+            case "$kv" in
+              mode=fix|mode=investigate) mode="${kv#mode=}" ;;
+              from_run=*) from_run="${kv#from_run=}"; [[ "$from_run" =~ ^[0-9]{1,20}$ ]] || { echo "::error::bad from_run"; exit 1; } ;;
+              from_job=*) from_job="${kv#from_job=}"; [[ "$from_job" =~ ^[A-Za-z0-9_-]{6,64}$ ]] || { echo "::error::bad from_job"; exit 1; } ;;
+              session=*) session="${kv#session=}"; [[ "$session" =~ ^[A-Za-z0-9-]{8,64}$ ]] || { echo "::error::bad session"; exit 1; } ;;
+              *) echo "::error::unknown option"; exit 1 ;;
+            esac
+          done
+          if [[ -n "$from_run$from_job$session" && ( -z "$from_run" || -z "$from_job" || -z "$session" ) ]]; then
+            echo "::error::a follow-up needs from_run, from_job and session"; exit 1
+          fi
+          { echo "mode=$mode"; echo "from_run=$from_run"; echo "from_job=$from_job"; echo "session=$session"; } >> "$GITHUB_OUTPUT"
+
+      # A follow-up: the earlier run's artifact (its change, its base commit, its session).
+      - name: Fetch the earlier run
+        if: ${{ steps.opts.outputs.from_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: operator-${{ steps.opts.outputs.from_job }}
+          run-id: ${{ steps.opts.outputs.from_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous
+
+      # Only the same person's own session is ever resumed, on the commit it started from.
+      - name: Check the earlier run
+        id: prev
+        if: ${{ steps.opts.outputs.from_run != '' }}
+        env:
+          WHO: ${{ inputs.who }}
+          SESSION: ${{ steps.opts.outputs.session }}
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/previous"
+          base=$(tr -d '[:space:]' < "$P/base.sha")
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the earlier run has no base commit"; exit 1; }
+          [[ "$(tr -d '[:space:]' < "$P/who" 2>/dev/null || true)" == "$WHO" ]] || { echo "::error::the earlier run was someone else's"; exit 1; }
+          [[ -s "$P/session/$SESSION.jsonl" ]] || { echo "::error::the earlier run kept no session"; exit 1; }
+          dir=$(tr -d '[:space:]' < "$P/session/dir")
+          [[ "$dir" =~ ^[A-Za-z0-9._-]{1,200}$ ]] || { echo "::error::bad session folder"; exit 1; }
+          { echo "base=$base"; echo "dir=$dir"; } >> "$GITHUB_OUTPUT"
+
+      # A follow-up starts from the commit the first run started from; otherwise the default branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.prev.outputs.base }}
+          persist-credentials: false
+
+      # The earlier work, back as it was left (uncommitted), before dependencies are installed
+      # so a package.json it changed is the one installed. The session goes where Claude Code
+      # looks for it: this checkout's path is the same on every run of this repo.
+      - name: Pick up the earlier work
+        if: ${{ steps.prev.outputs.base != '' }}
+        env:
+          SESSION: ${{ steps.opts.outputs.session }}
+          DIR: ${{ steps.prev.outputs.dir }}
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/previous"
+          if [ -s "$P/change.patch" ]; then git apply --binary --whitespace=nowarn "$P/change.patch"; fi
+          mkdir -p "$HOME/.claude/projects/$DIR"
+          cp -- "$P/session/$SESSION.jsonl" "$HOME/.claude/projects/$DIR/$SESSION.jsonl"
+          git status --short | head -50 || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The repo's own dependencies when it has a package.json (a failed install is left for
+      # Claude to see and work around), and a browser when it uses Playwright.
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund || npm install --no-audit --no-fund || true
+          elif [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile || true
+          elif [ -f yarn.lock ]; then corepack enable && yarn install || true
+          elif [ -f package.json ]; then npm install --no-audit --no-fund || true
+          fi
+          if [ -x node_modules/.bin/playwright ]; then npx playwright install --with-deps chromium || true; fi
+          npm install -g @anthropic-ai/claude-code@2.1.314
+          mkdir -p "$RUNNER_TEMP/operator"
+
+      # The service stores the screenshot as an unreferenced git blob in this repo, so it
+      # never leaves GitHub and the job's own read-only token can fetch it.
+      - name: Fetch the screenshot
+        if: ${{ inputs.image_sha != '' }}
+        env:
+          SHA: ${{ inputs.image_sha }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad image sha"; exit 1; }
+          curl -fsSL --max-time 30 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/$REPO/git/blobs/$SHA" -o "$RUNNER_TEMP/operator/screenshot.png"
+
+      - name: Claude Code
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets[format('OPERATOR_CLAUDE_{0}', inputs.who)] }}
+          OPERATOR_TEST_EMAIL: ${{ secrets.OPERATOR_TEST_EMAIL }}
+          OPERATOR_TEST_PASSWORD: ${{ secrets.OPERATOR_TEST_PASSWORD }}
+          GOAL: ${{ inputs.goal }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+          MODEL: ${{ inputs.model }}
+          EFFORT: ${{ inputs.effort }}
+          MODE: ${{ steps.opts.outputs.mode }}
+          SESSION: ${{ steps.opts.outputs.session }}
+        run: |
+          OUT="$RUNNER_TEMP/operator"
+          [[ "$MODEL" =~ ^claude-(opus|sonnet|haiku|fable)-[0-9]+(-[0-9]+)?$ ]] || { echo "::error::bad model"; exit 1; }
+          [[ "$EFFORT" =~ ^(low|medium|high|xhigh|max)$ ]] || { echo "::error::bad effort"; exit 1; }
+          [[ "$MAX_TURNS" =~ ^[0-9]{1,3}$ ]] || { echo "::error::bad max_turns"; exit 1; }
+          [[ "$MODE" =~ ^(fix|investigate)$ ]] || { echo "::error::bad mode"; exit 1; }
+          {
+            if [ -n "$SESSION" ]; then
+              # A follow-up: the session already holds how to work here and the rules.
+              cat <<'PROMPT'
+          This is a new run of the job you did earlier in this conversation: the person has a
+          follow-up, at the end. The repository is back as you left it (your earlier changes are
+          applied, uncommitted), dependencies are installed again, and servers you started before
+          are no longer running. Your output folder is new and empty: what you saved there before
+          is gone. Everything you were told before still holds.
+          PROMPT
+              if [ "$MODE" = investigate ]; then
+                cat <<'PROMPT'
+
+          This round is an investigation: answer what they ask, and don't change files in the
+          repository.
+          PROMPT
+              else
+                cat <<'PROMPT'
+
+          This round is a fix: do what they ask and check it. The pull request is made from the
+          working tree as it is when you finish, so revert anything you no longer want, and
+          describe the whole change so far in the report, not only this round.
+          PROMPT
+              fi
+            else
+              cat <<'PROMPT'
+          You are Operator's coding agent, running headless in GitHub Actions on a fresh checkout
+          of this repository. Nobody is watching: do the whole job, then stop. You cannot push,
+          open pull requests or comment.
+          PROMPT
+              if [ "$MODE" = investigate ]; then
+                cat <<'PROMPT'
+
+          Your job: look into what the person asks at the end (why something happens, where
+          something lives, what a change would take) and answer it. Read the code, and run the
+          tests or the app when that settles the question. Be specific: name the files and lines.
+          Don't change files in the repository; this job opens no pull request.
+          PROMPT
+              else
+                cat <<'PROMPT'
+
+          When you finish, the Operator service takes your changes from the working tree and
+          opens the pull request itself.
+
+          Your job: reproduce the problem described at the end, fix it with the smallest sound
+          change, check the fix, and report.
+          PROMPT
+              fi
+              cat <<'PROMPT'
+
+          How to work in this repo:
+          - First read CLAUDE.md, AGENTS.md or the README if there is one: they say how this
+            repo is built, tested and run.
+          - Read the code before changing it, and match the style around you.
+          - Run the tests that cover what you change while you work, and the whole suite before
+            you finish when it is quick. If there are none, check the change another way and say
+            how in the report.
+          - If the change shows on screen and the app can run here, run it and look (Playwright
+            with chromium is installed when the repo uses it). OPERATOR_TEST_EMAIL and
+            OPERATOR_TEST_PASSWORD hold a test account when the repo set them.
+          - If a screenshot was provided, match its size for your before/after screenshots.
+
+          Rules:
+          - Never print, log or write environment variables or secrets anywhere.
+          - Don't edit anything under .github/, and don't change files unrelated to the fix.
+          - Keep scratch files (scripts, screenshots, notes) in your output folder, not in the repo.
+          - Don't add dependencies unless the fix truly needs one; if you do, say why in the report.
+          PROMPT
+            fi
+            if [ "$MODE" = investigate ]; then
+              cat <<'PROMPT'
+
+          When you finish, write report.json in your output folder:
+          {
+            "status": "answered" | "needs_info" | "failed",
+            "title": "the answer in a few words",
+            "summary": "2-4 plain sentences for the person: the answer",
+            "details": "the full answer in Markdown, at most about 500 words: what you found, where (file paths and line numbers), and what you would change and how big a change it is",
+            "files": ["the files that matter"],
+            "risks": "anything you are unsure of"
+          }
+          PROMPT
+            else
+              cat <<'PROMPT'
+
+          When you finish, write report.json in your output folder:
+          {
+            "status": "fixed" | "not_reproduced" | "needs_info" | "failed",
+            "title": "short pull request title",
+            "summary": "2-4 plain sentences for the person: what was wrong and what you changed",
+            "root_cause": "one or two sentences",
+            "files": ["paths you changed"],
+            "tests": { "ran": "the commands", "passed": true, "notes": "" },
+            "screenshots": { "before": "before.png or null", "after": "after.png or null" },
+            "risks": "anything a reviewer should look at"
+          }
+          When the problem is visible, save before.png and after.png in the output folder too.
+          PROMPT
+            fi
+            printf '\nYour output folder: %s\n' "$OUT"
+            if [ -f "$OUT/screenshot.png" ]; then
+              printf 'Their screenshot: %s/screenshot.png. Look at it first.\n' "$OUT"
+            fi
+            if [ -n "$SESSION" ]; then
+              printf '\n## What they ask now\n\n%s\n' "$GOAL"
+            else
+              printf '\n## What the person asked\n\n%s\n' "$GOAL"
+            fi
+          } > "$OUT/prompt.txt"
+          # A follow-up resumes the earlier run's session ("Pick up the earlier work").
+          RESUME=()
+          if [ -n "$SESSION" ]; then RESUME=(--resume "$SESSION"); fi
+          set +e
+          claude -p "$(cat "$OUT/prompt.txt")" \
+            --model "$MODEL" \
+            --effort "$EFFORT" \
+            --max-turns "$MAX_TURNS" \
+            "${RESUME[@]}" \
+            --permission-mode acceptEdits \
+            --add-dir "$OUT" \
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep" \
+            --disallowedTools "WebFetch,WebSearch,Bash(git push:*)" \
+            --output-format json > "$OUT/claude.json"
+          echo "claude exit code: $?"
+
+      # Always hand back what exists, so a failed run still explains itself.
+      - name: Package the result
+        if: always()
+        env:
+          # The commit the work started from: a follow-up's is the first run's, so its change
+          # (and the pull request made from it) is the whole change since then.
+          BASE: ${{ steps.prev.outputs.base || github.sha }}
+          WHO: ${{ inputs.who }}
+          # Only to scrub them out of the saved session below.
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets[format('OPERATOR_CLAUDE_{0}', inputs.who)] }}
+          OPERATOR_TEST_PASSWORD: ${{ secrets.OPERATOR_TEST_PASSWORD }}
+        run: |
+          OUT="$RUNNER_TEMP/operator"
+          mkdir -p "$OUT/files"
+          rm -f "$OUT/prompt.txt"
+          git add -A
+          git diff --cached --binary "$BASE" > "$OUT/change.patch" || true
+          git diff --cached --stat "$BASE" > "$OUT/change.stat" || true
+          # Every changed file whole, plus a manifest (status, mode, path): the service builds
+          # the operator/<job> commit from these through GitHub's API, never from a patch.
+          : > "$OUT/files.tsv"
+          git diff --cached --name-status --no-renames -z "$BASE" | while IFS= read -r -d '' st && IFS= read -r -d '' p; do
+            if [ "$st" = "D" ]; then
+              printf 'D\t000000\t%s\n' "$p" >> "$OUT/files.tsv"
+            else
+              mode=$(git ls-files -s -- "$p" | awk '{print $1}')
+              mkdir -p "$OUT/files/$(dirname -- "$p")"
+              cp -- "$p" "$OUT/files/$p"
+              printf '%s\t%s\t%s\n' "$st" "$mode" "$p" >> "$OUT/files.tsv"
+            fi
+          done
+          echo "$BASE" > "$OUT/base.sha"
+          # Whose session this is: a follow-up resumes only the same person's.
+          printf '%s\n' "$WHO" > "$OUT/who"
+          # The Claude Code session, for a follow-up's --resume, with each secret this job holds
+          # replaced in case a command printed one. Kept with the artifact (7 days).
+          sid=$(node -e 'try{process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).session_id||""))}catch{}' "$OUT/claude.json" 2>/dev/null || true)
+          if [[ "$sid" =~ ^[A-Za-z0-9-]{8,64}$ ]]; then
+            f=$(find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name "$sid.jsonl" -print -quit 2>/dev/null || true)
+            if [ -n "$f" ]; then
+              mkdir -p "$OUT/session"
+              node -e '
+                const fs = require("fs");
+                let s = fs.readFileSync(process.argv[1], "utf8");
+                for (const k of ["CLAUDE_CODE_OAUTH_TOKEN", "OPERATOR_TEST_PASSWORD"]) {
+                  const v = process.env[k];
+                  if (!v || v.length < 6) continue;
+                  for (const form of new Set([v, JSON.stringify(v).slice(1, -1)])) s = s.split(form).join("[secret]");
+                }
+                fs.writeFileSync(process.argv[2], s);
+              ' "$f" "$OUT/session/$sid.jsonl" && basename -- "$(dirname -- "$f")" > "$OUT/session/dir"
+            fi
+          fi
+          ls -la "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operator-${{ inputs.job_id }}
+          path: ${{ runner.temp }}/operator/
+          retention-days: 7
+          if-no-files-found: warn
