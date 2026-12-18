@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Explorer par moi-même",
       "notNow": "Pas maintenant"
     },
-    "hero": {
-      "buyNow": "Acheter",
-      "live": "En ligne",
-      "linkCopied": "Lien copié",
-      "product": "Plante grasse en pot",
-      "newOrder": "Nouvelle commande",
-      "acts": {
-        "design": "Créez",
-        "share": "Partagez",
-        "sell": "Vendez"
-      }
-    },
     "terms": {
       "agreed": "Vous avez accepté ces Conditions. Merci de les avoir lues.",
       "agreeNote": "En les acceptant, la date et cette version des Conditions sont enregistrées sur votre compte."

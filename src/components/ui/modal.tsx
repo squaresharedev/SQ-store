@@ -19,14 +19,6 @@ import {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * Marks a control that sits BESIDE what a dialog is for (a motion story's
- * play/pause), so opening the dialog never lands focus on it, the way it never
- * lands on the close button. Still in the Tab order. Spread it on the control:
- * `{...SKIP_INITIAL_FOCUS}`.
- */
-export const SKIP_INITIAL_FOCUS = { "data-skip-initial-focus": "" } as const;
-
 export type ModalSize = keyof typeof modalSizeClass;
 export type ModalPlacement = keyof typeof modalPlacementClass;
 
@@ -159,7 +151,7 @@ export function Modal({
       initialFocus === "dialog"
         ? panel
         : (Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).find(
-            (el) => el !== closeButtonRef.current && !el.hasAttribute("data-skip-initial-focus"),
+            (el) => el !== closeButtonRef.current,
           ) ?? panel);
     // preventScroll: focusing must never scroll the document behind a dialog
     // that is fixed to the viewport and has nothing to scroll into view.

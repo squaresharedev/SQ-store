@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Explore on my own",
       "notNow": "Not now"
     },
-    "hero": {
-      "buyNow": "Buy now",
-      "live": "Live",
-      "linkCopied": "Link copied",
-      "product": "Potted succulent",
-      "newOrder": "New order",
-      "acts": {
-        "design": "Design",
-        "share": "Share",
-        "sell": "Sell"
-      }
-    },
     "terms": {
       "agreed": "You've agreed to these Terms. Thanks for reading.",
       "agreeNote": "Agreeing records the date and this version of the Terms on your account."

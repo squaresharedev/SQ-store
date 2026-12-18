@@ -5,7 +5,6 @@ import { MousePointer2, Pause, Play } from "lucide-react";
 import { cubicBezier, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { iconButtonClass } from "./control-styles";
-import { SKIP_INITIAL_FOCUS } from "./modal";
 import { EASE_STANDARD, POP, PRESS_SCALE } from "./motion-tokens";
 
 /**
@@ -81,28 +80,22 @@ function lastClick(story: readonly { press: boolean }[], beats: number): number 
 }
 
 /**
- * Plays a story `loops` times and then rests: a story sits beside something the
- * seller came to do, so it must not move forever. Under reduced motion it never
- * starts by itself. While `active` is false the frame simply holds.
- *
- * Where it rests is `rest`: on its `"first"` frame (the default, for a story
- * whose opening frame is the thing it is about), or on its `"last"`, for a
- * story that BUILDS a picture and whose last frame is that picture complete.
- * A story resting on its last frame also opens on it under reduced motion, so
- * someone who asked for stillness sees the finished picture, never an empty one.
+ * Plays a story `loops` times and then rests on its first frame: a story sits
+ * beside something the seller came to do, so it must not move forever. Under
+ * reduced motion it never starts by itself. While `active` is false the frame
+ * simply holds.
  */
 export function useStoryBeats<Beat extends { ms: number }>(
   story: readonly Beat[],
   loops: number,
   active: boolean,
-  rest: "first" | "last" = "first",
 ) {
   const prefersStill = useReducedMotion();
   const [playing, setPlaying] = useState(!prefersStill);
   // Beats played so far; the beat on screen is its remainder. It only ever
-  // counts up, so a pause holds the frame, a finished story rests where `rest`
-  // says, and the beat before is always known.
-  const [beats, setBeats] = useState(() => (prefersStill && rest === "last" ? story.length - 1 : 0));
+  // counts up, so a pause holds the frame, a finished story rests on the first
+  // frame of the next loop, and the beat before is always known.
+  const [beats, setBeats] = useState(0);
   const running = playing && active;
   const beat = story[beats % story.length];
 
@@ -111,15 +104,10 @@ export function useStoryBeats<Beat extends { ms: number }>(
     const id = window.setTimeout(() => {
       const played = beats + 1;
       setBeats(played);
-      // Resting on the last frame stops one beat short of the next loop.
-      const finished =
-        rest === "last"
-          ? (played + 1) % story.length === 0 && played + 1 >= story.length * loops
-          : played % (story.length * loops) === 0;
-      if (finished) setPlaying(false);
+      if (played % (story.length * loops) === 0) setPlaying(false);
     }, beat.ms);
     return () => window.clearTimeout(id);
-  }, [running, beats, beat.ms, story.length, loops, rest]);
+  }, [running, beats, beat.ms, story.length, loops]);
 
   return { beats, beat, playing, running, setPlaying };
 }
@@ -191,8 +179,7 @@ export function StoryPointerIcon({ className }: { className?: string }) {
   );
 }
 
-/** The play/pause control, in the top corner of a story's drawn browser bar.
- *  Never where a dialog opening puts focus: it sits beside the dialog's point. */
+/** The play/pause control, in the top corner of a story's drawn browser bar. */
 export function StoryPlayToggle({
   playing,
   label,
@@ -202,7 +189,6 @@ export function StoryPlayToggle({
   return (
     <button
       type="button"
-      {...SKIP_INITIAL_FOCUS}
       aria-label={label}
       className={cn(iconButtonClass, "absolute right-2 top-1.5 size-6 border-0 bg-transparent", className)}
       {...button}

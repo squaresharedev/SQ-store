@@ -33,15 +33,14 @@ import {
   type TraderIdentityField,
 } from "@/lib/settings/trader-identity";
 import { cn } from "@/lib/utils";
-import { WelcomeHero } from "./WelcomeVisuals";
 
 /**
  * THE WELCOME FLOW: what a new seller meets on their first visit to Overview,
  * instead of a red "you can't publish or sell" strip and nothing else.
  *
  * Slides, each with ONE thing on it, pictures over paragraphs:
- *   1. Welcome. What Square Share does (design a storefront, share a product's
- *      page, sell), as a motion graphic rather than a description.
+ *   1. Welcome. One line on what Square Share does. A motion graphic of it
+ *      stood here and was taken out for now; docs/ideas.md says what to build.
  *   2. The Terms. The short version of the Terms of Service as one icon row
  *      per section, opening one at a time, the full Terms as the last row, and
  *      "I have read and agree to the Terms".
@@ -123,7 +122,6 @@ export function WelcomeFlow({
   saveAction = saveTaxInfo,
   sendCodeAction = sendContactCode,
   confirmCodeAction = confirmContactCode,
-  hero = <WelcomeHero />,
   terms = <TermsSummary variant="sections" />,
 }: {
   open: boolean;
@@ -147,10 +145,9 @@ export function WelcomeFlow({
   saveAction?: FormAction;
   sendCodeAction?: FormAction;
   confirmCodeAction?: FormAction;
-  /** The welcome slide's picture and the Terms step's summary. Injectable for
-   *  the dev lab (/dev/welcome-lab), which opens the flow with other versions;
-   *  production uses WelcomeHero and TermsSummary's sections. */
-  hero?: ReactNode;
+  /** The Terms step's summary. Injectable for the dev lab
+   *  (/dev/welcome-lab), which opens the flow with other layouts; production
+   *  uses TermsSummary's sections. */
   terms?: ReactNode;
 }) {
   const t = useTranslations();
@@ -409,12 +406,9 @@ export function WelcomeFlow({
             transition={STEP_SWAP}
           >
             {step === "welcome" && (
-              <div className="space-y-4 pb-1">
-                {hero}
-                <p className="text-center font-inter text-sm text-muted-foreground">
-                  {t("Onboarding.welcome.tagline")}
-                </p>
-              </div>
+              <p className="pb-1 font-inter text-sm text-muted-foreground">
+                {t("Onboarding.welcome.tagline")}
+              </p>
             )}
 
             {step === "terms" && (

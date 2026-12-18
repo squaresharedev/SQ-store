@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Preskúmam si to",
       "notNow": "Teraz nie"
     },
-    "hero": {
-      "buyNow": "Kúpiť teraz",
-      "live": "Zverejnené",
-      "linkCopied": "Odkaz skopírovaný",
-      "product": "Sukulent v kvetináči",
-      "newOrder": "Nová objednávka",
-      "acts": {
-        "design": "Navrhnite",
-        "share": "Zdieľajte",
-        "sell": "Predávajte"
-      }
-    },
     "terms": {
       "agreed": "Tieto Podmienky ste prijali. Ďakujeme, že ste si ich prečítali.",
       "agreeNote": "Prijatím sa do vášho účtu zaznamená dátum a verzia Podmienok."

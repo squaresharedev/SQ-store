@@ -160,7 +160,7 @@ test.describe("accessibility", () => {
     }
 
     await settled();
-    await expectNoSeriousViolations(page, "welcome flow (welcome picture)");
+    await expectNoSeriousViolations(page, "welcome flow (welcome)");
 
     // The Terms, then agreed to.
     await openTermsStep(page);

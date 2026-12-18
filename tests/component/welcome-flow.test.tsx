@@ -126,17 +126,13 @@ async function fillSellerDetails(user: User) {
 }
 
 describe("WelcomeFlow", () => {
-  it("opens on a welcome slide that is a picture and one line, not a list", () => {
+  it("opens on a welcome slide that is one line, not a list", () => {
     renderFlow();
     const dialog = screen.getByRole("dialog", { name: "Welcome to Square Share" });
     expect(within(dialog).getByRole("progressbar", { name: "Step 1 of 3" })).toBeInTheDocument();
     expect(
       within(dialog).getByText("Give every product its own page, and share it anywhere."),
     ).toBeInTheDocument();
-    // The picture's own words, hidden from assistive tech like the rest of it:
-    // under reduced motion it rests on its last frame, the story complete
-    // (a product page live, its link copied, an order in).
-    expect(dialog).toHaveTextContent(/Live.*Potted succulent.*Buy now.*Link copied.*New order/);
     // No list of steps to read before anything can be done.
     expect(within(dialog).queryByRole("list")).toBeNull();
     expect(within(dialog).queryByText("Add a product")).toBeNull();

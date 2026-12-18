@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Selbst erkunden",
       "notNow": "Nicht jetzt"
     },
-    "hero": {
-      "buyNow": "Jetzt kaufen",
-      "live": "Online",
-      "linkCopied": "Link kopiert",
-      "product": "Sukkulente im Topf",
-      "newOrder": "Neue Bestellung",
-      "acts": {
-        "design": "Gestalte",
-        "share": "Teile",
-        "sell": "Verkaufe"
-      }
-    },
     "terms": {
       "agreed": "Du hast diesen Bedingungen zugestimmt. Danke fürs Lesen.",
       "agreeNote": "Mit deiner Zustimmung werden Datum und diese Version der Bedingungen in deinem Konto gespeichert."

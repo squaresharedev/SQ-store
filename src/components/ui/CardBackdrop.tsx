@@ -23,9 +23,7 @@ import { cn } from "@/lib/utils";
 export type CardBackdropVariant = "dots" | "grid" | "glow";
 /** Corner to bloom from, or `center` for a symmetric fade (empty states). */
 export type CardBackdropCorner = "tr" | "tl" | "br" | "bl" | "center";
-/** `inverse` is the neutral ink for a black surface (brandStageClass): the
- *  marketing site's own DotGrid, white at 9%. */
-export type CardBackdropTone = "neutral" | "accent" | "inverse";
+export type CardBackdropTone = "neutral" | "accent";
 
 const CORNER_POS: Record<CardBackdropCorner, string> = {
   tr: "100% 0%",
@@ -33,20 +31,6 @@ const CORNER_POS: Record<CardBackdropCorner, string> = {
   br: "100% 100%",
   bl: "0% 100%",
   center: "50% 50%",
-};
-
-/** The bloom's colour at its core, per tone. */
-const GLOW_COLOR: Record<CardBackdropTone, string> = {
-  neutral: "rgba(0, 0, 0, 0.05)",
-  accent: "rgba(168, 85, 247, 0.16)",
-  inverse: "rgba(255, 255, 255, 0.07)",
-};
-
-/** The dots' and lines' ink, per tone. */
-const TEXTURE_INK: Record<CardBackdropTone, string> = {
-  neutral: "rgba(0, 0, 0, 0.07)",
-  accent: "rgba(168, 85, 247, 0.22)",
-  inverse: "rgba(255, 255, 255, 0.09)",
 };
 
 // Densest at the anchor, gone toward the far edges.
@@ -72,12 +56,14 @@ export function CardBackdrop({
 
   if (variant === "glow") {
     // The radial gradient is itself the fade — no extra mask needed.
-    const color = GLOW_COLOR[tone];
+    const color =
+      tone === "accent" ? "rgba(168, 85, 247, 0.16)" : "rgba(0, 0, 0, 0.05)";
     style = {
       background: `radial-gradient(60% 60% at ${CORNER_POS[corner]}, ${color} 0%, transparent 70%)`,
     };
   } else {
-    const ink = TEXTURE_INK[tone];
+    const ink =
+      tone === "accent" ? "rgba(168, 85, 247, 0.22)" : "rgba(0, 0, 0, 0.07)";
     const backgroundImage =
       variant === "dots"
         ? `radial-gradient(${ink} 1px, transparent 1.6px)`

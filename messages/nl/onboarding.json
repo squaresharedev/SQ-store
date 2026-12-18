@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Zelf verkennen",
       "notNow": "Niet nu"
     },
-    "hero": {
-      "buyNow": "Nu kopen",
-      "live": "Online",
-      "linkCopied": "Link gekopieerd",
-      "product": "Vetplant in pot",
-      "newOrder": "Nieuwe bestelling",
-      "acts": {
-        "design": "Ontwerp",
-        "share": "Deel",
-        "sell": "Verkoop"
-      }
-    },
     "terms": {
       "agreed": "Je bent akkoord gegaan met deze voorwaarden. Bedankt voor het lezen.",
       "agreeNote": "Als je akkoord gaat, worden de datum en deze versie van de voorwaarden op je account vastgelegd."

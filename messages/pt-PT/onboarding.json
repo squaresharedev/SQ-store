@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Explorar por conta própria",
       "notNow": "Agora não"
     },
-    "hero": {
-      "buyNow": "Comprar agora",
-      "live": "Publicado",
-      "linkCopied": "Link copiado",
-      "product": "Suculenta em vaso",
-      "newOrder": "Nova encomenda",
-      "acts": {
-        "design": "Crie",
-        "share": "Partilhe",
-        "sell": "Venda"
-      }
-    },
     "terms": {
       "agreed": "Aceitou estes Termos. Obrigado por ler.",
       "agreeNote": "Ao aceitar, ficam registados na sua conta a data e a versão dos Termos."

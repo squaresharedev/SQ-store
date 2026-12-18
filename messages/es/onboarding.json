@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Explorar por mi cuenta",
       "notNow": "Ahora no"
     },
-    "hero": {
-      "buyNow": "Comprar ahora",
-      "live": "Publicado",
-      "linkCopied": "Enlace copiado",
-      "product": "Suculenta en maceta",
-      "newOrder": "Nuevo pedido",
-      "acts": {
-        "design": "Diseña",
-        "share": "Comparte",
-        "sell": "Vende"
-      }
-    },
     "terms": {
       "agreed": "Has aceptado estas Condiciones. Gracias por leerlas.",
       "agreeNote": "Al aceptar, se registran en tu cuenta la fecha y esta versión de las Condiciones."

@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Prozkoumat na vlastní pěst",
       "notNow": "Teď ne"
     },
-    "hero": {
-      "buyNow": "Koupit",
-      "live": "Zveřejněno",
-      "linkCopied": "Odkaz zkopírován",
-      "product": "Sukulent v květináči",
-      "newOrder": "Nová objednávka",
-      "acts": {
-        "design": "Navrhněte",
-        "share": "Sdílejte",
-        "sell": "Prodávejte"
-      }
-    },
     "terms": {
       "agreed": "S těmito Podmínkami souhlasíte. Děkujeme za přečtení.",
       "agreeNote": "Souhlasem se k vašemu účtu uloží datum a tato verze Podmínek."

@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Zbadam to samodzielnie",
       "notNow": "Nie teraz"
     },
-    "hero": {
-      "buyNow": "Kup teraz",
-      "live": "Opublikowano",
-      "linkCopied": "Skopiowano link",
-      "product": "Sukulent w doniczce",
-      "newOrder": "Nowe zamówienie",
-      "acts": {
-        "design": "Zaprojektuj",
-        "share": "Udostępnij",
-        "sell": "Sprzedawaj"
-      }
-    },
     "terms": {
       "agreed": "Zaakceptowano te Warunki. Dzięki za przeczytanie.",
       "agreeNote": "Akceptacja zapisuje na twoim koncie datę i wersję Warunków."

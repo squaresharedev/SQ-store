@@ -153,18 +153,6 @@
       "exploreOnMyOwn": "Esplora in autonomia",
       "notNow": "Non ora"
     },
-    "hero": {
-      "buyNow": "Acquista ora",
-      "live": "Pubblicato",
-      "linkCopied": "Link copiato",
-      "product": "Pianta grassa in vaso",
-      "newOrder": "Nuovo ordine",
-      "acts": {
-        "design": "Crea",
-        "share": "Condividi",
-        "sell": "Vendi"
-      }
-    },
     "terms": {
       "agreed": "Hai accettato questi Termini. Grazie per aver letto.",
       "agreeNote": "Accettando, sul tuo account vengono registrate la data e la versione dei Termini."
